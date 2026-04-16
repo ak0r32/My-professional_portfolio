@@ -1,0 +1,27 @@
+This is a test PDF file for the admin upload system.
+
+You can use this file to test the upload functionality.
+
+File Information:
+- Name: test-upload.pdf
+- Type: PDF document
+- Size: Small test file
+- Purpose: Testing file upload system
+
+To test:
+1. Go to /admin/upload
+2. Select "Resource" type
+3. Choose a category
+4. Upload this file
+5. Verify it appears in Recent Uploads
+
+Admin System Features:
+- JWT Authentication
+- File type validation
+- Size limits (50MB max)
+- Drag & drop interface
+- Progress tracking
+- Error handling
+- Secure file storage
+
+This is a minimal test file to verify the upload system works correctly.

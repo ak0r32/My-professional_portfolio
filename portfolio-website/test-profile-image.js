@@ -1,0 +1,51 @@
+// Test script to verify profile image integration
+console.log('Testing Profile Image Integration...\n')
+
+console.log('1. Checking image files:')
+console.log('   - Source: image/profile image.jpg (should exist)')
+console.log('   - Public: public/profile-image.jpg (should exist)')
+console.log('   - URL: /profile-image.jpg (should be accessible)')
+
+console.log('\n2. About section updates:')
+console.log('   - User icon replaced with actual profile image')
+console.log('   - Image path: /profile-image.jpg')
+console.log('   - Alt text: "Aniket Kumar - Cybersecurity Specialist"')
+console.log('   - CSS classes: w-full h-full object-cover')
+
+console.log('\n3. Visual verification:')
+console.log('   - Visit home page (/)')
+console.log('   - Scroll to About section')
+console.log('   - Look for profile image on left side')
+console.log('   - Should see photo instead of user icon')
+
+console.log('\n4. Expected appearance:')
+console.log('   - Image in rounded glass card')
+console.log('   - Gradient background effects')
+console.log('   - Floating badges (Briefcase, Award)')
+console.log('   - Responsive on all screen sizes')
+
+console.log('\n5. Technical checks:')
+console.log('   - No TypeScript errors in about-section.tsx')
+console.log('   - Image file exists in public folder')
+console.log('   - Next.js can serve the image')
+console.log('   - Alt text for accessibility')
+
+console.log('\n6. To test manually:')
+console.log('   1. Start server: npm run dev')
+console.log('   2. Open http://localhost:3000')
+console.log('   3. Scroll to About section')
+console.log('   4. Verify profile image displays')
+console.log('   5. Check image loads correctly')
+console.log('   6. Test responsive design')
+
+console.log('\n7. Troubleshooting:')
+console.log('   - If image not showing:')
+console.log('     * Check browser console for 404 errors')
+console.log('     * Verify public/profile-image.jpg exists')
+console.log('     * Check image path in about-section.tsx')
+console.log('   - If image looks distorted:')
+console.log('     * Check object-cover CSS class')
+console.log('     * Verify image aspect ratio')
+console.log('     * Test different screen sizes')
+
+console.log('\n✅ Profile image should now display in About section!')

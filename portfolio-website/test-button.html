@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test File Upload Button</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #2a2a2a;
+            border-radius: 10px;
+        }
+        .test-button {
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        .test-button:hover {
+            background: linear-gradient(to right, #2563eb, #7c3aed);
+        }
+        .log {
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Test File Upload Button</h1>
+        
+        <h2>Test 1: Basic HTML File Input</h2>
+        <input type="file" id="test-file-1" accept=".pdf,.jpg,.png">
+        <button onclick="document.getElementById('test-file-1').click()" class="test-button">
+            Click to Open File Dialog (Test 1)
+        </button>
+        
+        <h2>Test 2: Label with htmlFor</h2>
+        <input type="file" id="test-file-2" class="hidden" accept=".pdf,.jpg,.png">
+        <label for="test-file-2">
+            <button class="test-button">
+                Click to Open File Dialog (Test 2 - Label)
+            </button>
+        </label>
+        
+        <h2>Test 3: Button with JavaScript</h2>
+        <input type="file" id="test-file-3" class="hidden" accept=".pdf,.jpg,.png">
+        <button onclick="openFileDialog('test-file-3')" class="test-button">
+            Click to Open File Dialog (Test 3 - JS)
+        </button>
+        
+        <div class="log" id="log">
+            Log will appear here...
+        </div>
+    </div>
+
+    <script>
+        function openFileDialog(id) {
+            const fileInput = document.getElementById(id);
+            if (fileInput) {
+                fileInput.click();
+                logMessage('Clicked file input: ' + id);
+            } else {
+                logMessage('File input not found: ' + id);
+            }
+        }
+        
+        function logMessage(message) {
+            const log = document.getElementById('log');
+            log.textContent = message + '\n' + log.textContent;
+        }
+        
+        // Add event listeners to all file inputs
+        document.querySelectorAll('input[type="file"]').forEach(input => {
+            input.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    logMessage('File selected: ' + file.name + ' (' + file.type + ', ' + file.size + ' bytes)');
+                } else {
+                    logMessage('No file selected');
+                }
+            });
+        });
+        
+        logMessage('Test page loaded. Try clicking the buttons above.');
+    </script>
+</body>
+</html>

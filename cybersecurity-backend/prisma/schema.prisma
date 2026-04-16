@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// SQLite doesn't support enums, using strings instead
+// Role: "ADMIN" or "MEMBER"
+// ResourceType: "VIDEO", "PDF", "CHEATSHEET", or "IMAGE"
+
+model User {
+  id            String      @id @default(uuid())
+  email         String      @unique
+  name          String
+  passwordHash  String
+  role          String      @default("MEMBER") // "ADMIN" or "MEMBER"
+  isActive      Boolean     @default(true)
+  lastLogin     DateTime?
+  refreshToken  String?
+  refreshTokenExpiry DateTime?
+  
+  // Relations
+  resources     Resource[]
+  
+  // Timestamps
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  // Indexes
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+}
+
+model Resource {
+  id            String      @id @default(uuid())
+  title         String
+  description   String?
+  type          String      // "VIDEO", "PDF", "CHEATSHEET", or "IMAGE"
+  fileUrl       String      @unique
+  fileName      String
+  fileSize      Int         // in bytes
+  fileType      String      // MIME type
+  category      String
+  tags          String      // Store as comma-separated string for SQLite
+  downloadCount Int         @default(0)
+  isPublished   Boolean     @default(false)
+  isProtected   Boolean     @default(false)
+  
+  // Relations
+  uploadedBy    User        @relation(fields: [uploadedById], references: [id])
+  uploadedById  String
+  downloadLogs  DownloadLog[]
+  
+  // Timestamps
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  publishedAt   DateTime?
+  
+  // Indexes
+  @@index([type])
+  @@index([category])
+  @@index([isPublished])
+  @@index([uploadedById])
+  @@index([createdAt])
+}
+
+model DownloadLog {
+  id            String      @id @default(uuid())
+  
+  // Relations
+  resource      Resource    @relation(fields: [resourceId], references: [id])
+  resourceId    String
+  userId        String?     // Store user ID as string without relation for SQLite simplicity
+  
+  // Metadata
+  ipAddress     String?
+  userAgent     String?
+  country       String?
+  
+  // Timestamps
+  downloadedAt  DateTime    @default(now())
+  
+  // Indexes
+  @@index([resourceId])
+  @@index([userId])
+  @@index([downloadedAt])
+}
+
+model AuditLog {
+  id            String      @id @default(uuid())
+  
+  // User info
+  userId        String?
+  userEmail     String?
+  userRole      String?     // "ADMIN" or "MEMBER"
+  
+  // Action details
+  action        String      // CREATE, UPDATE, DELETE, LOGIN, LOGOUT, DOWNLOAD, etc.
+  entityType    String      // USER, RESOURCE, etc.
+  entityId      String?
+  details       String?     // Store as string for SQLite
+  
+  // Metadata
+  ipAddress     String?
+  userAgent     String?
+  
+  // Timestamps
+  createdAt     DateTime    @default(now())
+  
+  // Indexes
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+  @@index([createdAt])
+}

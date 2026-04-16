@@ -1,0 +1,611 @@
+"use client"
+
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { motion } from 'framer-motion'
+import { 
+  BookOpen, 
+  Download, 
+  Lock, 
+  Shield, 
+  Terminal, 
+  Network, 
+  Globe, 
+  Code,
+  LogOut,
+  User,
+  Star,
+  Zap,
+  Cpu,
+  Home,
+  ArrowLeft,
+  Plus
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+
+interface Course {
+  id: string
+  title: string
+  description: string
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced'
+  icon: any
+  color: string
+}
+
+interface CheatSheet {
+  id: string
+  title: string
+  description: string
+  fileSize: string
+  format: string
+  icon: any
+}
+
+export default function ResourcesPage() {
+  const router = useRouter()
+  const [user, setUser] = useState<{ name: string; email: string; role: string } | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    checkAuth()
+  }, [])
+
+  const checkAuth = async () => {
+    try {
+      const response = await fetch('/api/auth/session')
+      const data = await response.json()
+      
+      if (data.authenticated) {
+        setUser(data.user)
+      } else {
+        router.push('/login?from=/resources')
+      }
+    } catch (error) {
+      console.error('Auth check failed:', error)
+      router.push('/login?from=/resources')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+      router.push('/')
+      router.refresh()
+    } catch (error) {
+      console.error('Logout failed:', error)
+    }
+  }
+
+  const [courses, setCourses] = useState<Course[]>([])
+  const [cheatSheets, setCheatSheets] = useState<CheatSheet[]>([])
+
+  // Fetch courses and resources from API
+  useEffect(() => {
+    if (user) {
+      fetchCourses()
+      fetchResources()
+    }
+  }, [user])
+
+  const fetchCourses = async () => {
+    try {
+      console.log('Fetching courses from API...')
+      // Fetch real courses from API
+      const response = await fetch('/api/user/courses?published=true')
+      const data = await response.json()
+      
+      console.log('Courses API response:', data)
+      
+      if (data.success && data.courses && data.courses.length > 0) {
+        // Map database courses to the Course interface
+        const realCourses: Course[] = data.courses.map((course: any, index: number) => {
+          // Assign icons based on category or index
+          const icons = [Shield, Globe, Network, Terminal, Cpu, Code]
+          const colors = [
+            'from-blue-500 to-cyan-500',
+            'from-purple-500 to-pink-500',
+            'from-green-500 to-emerald-500',
+            'from-red-500 to-orange-500',
+            'from-yellow-500 to-amber-500',
+            'from-indigo-500 to-blue-500'
+          ]
+          
+          return {
+            id: course.id,
+            title: course.title,
+            description: course.description,
+            difficulty: course.difficulty,
+            icon: icons[index % icons.length],
+            color: colors[index % colors.length],
+          }
+        })
+        
+        console.log('Mapped real courses:', realCourses)
+        setCourses(realCourses)
+      } else {
+        console.log('No courses found or API error, using fallback data')
+        // Fallback to mock data if no real courses
+        const fallbackCourses: Course[] = [
+          {
+            id: '1',
+            title: 'Ethical Hacking Fundamentals',
+            description: 'Learn the basics of ethical hacking, penetration testing methodologies, and security assessment techniques.',
+            difficulty: 'Beginner',
+            icon: Shield,
+            color: 'from-blue-500 to-cyan-500',
+          },
+          {
+            id: '2',
+            title: 'Web Application Penetration Testing',
+            description: 'Master OWASP Top 10 vulnerabilities, exploit web applications, and implement secure coding practices.',
+            difficulty: 'Intermediate',
+            icon: Globe,
+            color: 'from-purple-500 to-pink-500',
+          },
+        ]
+        setCourses(fallbackCourses)
+      }
+    } catch (error) {
+      console.error('Failed to fetch courses:', error)
+      // Fallback to empty array
+      setCourses([])
+    }
+  }
+
+  const fetchResources = async () => {
+    try {
+      // In production, you would fetch from your API
+      // For demo, use mock data that matches our database schema
+      const mockCheatSheets: CheatSheet[] = [
+        {
+          id: '1',
+          title: 'Linux Command Cheat Sheet',
+          description: 'Essential Linux commands for penetration testers and security professionals.',
+          fileSize: '2.4 MB',
+          format: 'PDF',
+          icon: Terminal,
+        },
+        {
+          id: '2',
+          title: 'Nmap Quick Reference',
+          description: 'Comprehensive Nmap scanning techniques and command-line options.',
+          fileSize: '1.8 MB',
+          format: 'PDF',
+          icon: Network,
+        },
+        {
+          id: '3',
+          title: 'OWASP Top 10 Guide',
+          description: 'Detailed guide on OWASP Top 10 vulnerabilities with mitigation strategies.',
+          fileSize: '3.2 MB',
+          format: 'PDF',
+          icon: Shield,
+        },
+        {
+          id: '4',
+          title: 'Burp Suite Commands',
+          description: 'Burp Suite Professional shortcuts and workflow optimizations.',
+          fileSize: '1.5 MB',
+          format: 'PDF',
+          icon: Globe,
+        },
+        {
+          id: '5',
+          title: 'Metasploit Framework',
+          description: 'Metasploit modules, payloads, and post-exploitation techniques.',
+          fileSize: '2.1 MB',
+          format: 'PDF',
+          icon: Zap,
+        },
+        {
+          id: '6',
+          title: 'Wireshark Filters',
+          description: 'Advanced Wireshark display and capture filters for network analysis.',
+          fileSize: '1.9 MB',
+          format: 'PDF',
+          icon: Network,
+        },
+      ]
+      setCheatSheets(mockCheatSheets)
+    } catch (error) {
+      console.error('Failed to fetch resources:', error)
+    }
+  }
+
+  const handleDownload = async (cheatSheet: CheatSheet) => {
+    try {
+      // In production, you would call an API to track the download
+      // and get a secure download URL
+      const response = await fetch(`/api/resources/${cheatSheet.id}/download`, {
+        method: 'POST',
+      })
+      
+      if (response.ok) {
+        const data = await response.json()
+        // Trigger download
+        window.open(data.downloadUrl, '_blank')
+        alert(`✅ Download Started\n\nResource: ${cheatSheet.title}\nFormat: ${cheatSheet.format}\nSize: ${cheatSheet.fileSize}\n\nDownload statistics are being tracked in the admin dashboard.`)
+      } else {
+        alert(`🔒 Protected Resource\n\n${cheatSheet.title} requires special access permissions.\n\nPlease contact the administrator if you need access to this resource.`)
+      }
+    } catch (error) {
+      // Fallback for demo
+      alert(`📥 Demo Download\n\nResource: ${cheatSheet.title}\nFormat: ${cheatSheet.format}\nSize: ${cheatSheet.fileSize}\n\nIn the live system, this would:\n• Track download statistics\n• Serve the actual file\n• Update user download history\n• Require proper authentication`)
+    }
+  }
+
+  const handleAccessCourse = (course: Course) => {
+    // In production, this would redirect to the course content
+    alert(`🎓 Course Access\n\nCourse: ${course.title}\nDifficulty: ${course.difficulty}\n\nIn the live system, you would access:\n• Video lessons and tutorials\n• Hands-on labs and exercises\n• Assessments and quizzes\n• Progress tracking\n• Certificate upon completion`)
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="h-8 w-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-gray-400">Verifying security clearance...</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen">
+      {/* Animated hacker-style background */}
+      <div className="fixed inset-0 -z-10 h-full w-full bg-gradient-to-br from-gray-900 via-black to-gray-900">
+        <div className="absolute inset-0 bg-gray-900/20"></div>
+        <div className="absolute left-1/2 top-0 -translate-x-1/2">
+          <div className="h-[500px] w-[1000px] bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 blur-3xl"></div>
+        </div>
+        
+        {/* Hacker-style binary rain effect */}
+        <div className="absolute inset-0 overflow-hidden opacity-5">
+          {[...Array(50)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute text-green-400 font-mono text-xs"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: '-20px',
+              }}
+              animate={{
+                y: ['0vh', '100vh'],
+              }}
+              transition={{
+                duration: 10 + Math.random() * 10,
+                repeat: Infinity,
+                delay: Math.random() * 5,
+              }}
+            >
+              {Math.random() > 0.5 ? '1' : '0'}
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* Header */}
+      <div className="container-padding py-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-12">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex-1"
+          >
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 mb-4">
+              <Lock className="h-4 w-4 text-blue-400" />
+              <span className="text-sm font-medium text-blue-400">Secure Access Granted</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold mb-2">
+              Cybersecurity Training Resources
+            </h1>
+            <p className="text-gray-400">
+              Exclusive content for registered members • Welcome back, {user?.name}
+            </p>
+          </motion.div>
+
+          {/* Navigation Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="mt-4 md:mt-0 flex flex-wrap gap-2"
+          >
+            <Button
+              variant="outline"
+              className="border-gray-700 hover:bg-gray-800"
+              onClick={() => router.push('/')}
+            >
+              <Home className="h-4 w-4 mr-2" />
+              Back to Home
+            </Button>
+            
+            {user?.role === 'admin' && (
+              <Button
+                variant="outline"
+                className="border-blue-700 hover:bg-blue-800"
+                onClick={() => router.push('/admin')}
+              >
+                <Shield className="h-4 w-4 mr-2" />
+                Admin Panel
+              </Button>
+            )}
+            
+            <Button
+              variant="outline"
+              className="border-red-700 hover:bg-red-800"
+              onClick={handleLogout}
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="flex items-center space-x-4 mt-4 md:mt-0"
+          >
+            <div className="flex items-center space-x-2 px-4 py-2 rounded-lg glass-effect">
+              <User className="h-4 w-4 text-blue-400" />
+              <span className="text-sm font-medium">{user?.name}</span>
+              {user?.role === 'admin' && (
+                <span className="px-2 py-0.5 text-xs rounded-full bg-red-500/20 text-red-400">
+                  Admin
+                </span>
+              )}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-gray-700 hover:bg-gray-800"
+              onClick={handleLogout}
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
+          </motion.div>
+        </div>
+
+        {/* Courses Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="mb-16"
+        >
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-2xl font-bold mb-2">Training Courses</h2>
+              <p className="text-gray-400">Interactive courses with hands-on labs and assessments</p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Star className="h-5 w-5 text-yellow-500" />
+              <span className="text-sm text-gray-400">{courses.length} courses available</span>
+            </div>
+          </div>
+
+          {courses.length === 0 ? (
+            <div className="col-span-full text-center py-12">
+              <div className="p-4 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-500/20 inline-flex mb-6">
+                <BookOpen className="h-12 w-12 text-blue-400" />
+              </div>
+              <h3 className="text-xl font-bold mb-2">No Courses Available</h3>
+              <p className="text-gray-400 mb-6">
+                {user?.role === 'admin' 
+                  ? 'Create your first course in the admin panel to get started.'
+                  : 'Courses will appear here once they are published by the administrator.'
+                }
+              </p>
+              {user?.role === 'admin' && (
+                <Button
+                  className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                  onClick={() => router.push('/admin/courses/new')}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create First Course
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {courses.map((course, index) => (
+              <motion.div
+                key={course.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 + index * 0.05 }}
+                whileHover={{ y: -5 }}
+                className="rounded-2xl glass-card hover-glow overflow-hidden"
+              >
+                <div className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className={`p-3 rounded-xl bg-gradient-to-br ${course.color}`}>
+                      <course.icon className="h-6 w-6 text-white" />
+                    </div>
+                    <span className={`px-3 py-1 text-xs rounded-full ${
+                      course.difficulty === 'Beginner' 
+                        ? 'bg-green-500/20 text-green-400'
+                        : course.difficulty === 'Intermediate'
+                        ? 'bg-yellow-500/20 text-yellow-400'
+                        : 'bg-red-500/20 text-red-400'
+                    }`}>
+                      {course.difficulty}
+                    </span>
+                  </div>
+
+                  <h3 className="font-semibold text-lg mb-3">{course.title}</h3>
+                  <p className="text-gray-400 text-sm mb-6">{course.description}</p>
+
+                  <Button
+                    onClick={() => handleAccessCourse(course)}
+                    className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+                  >
+                    <BookOpen className="h-4 w-4 mr-2" />
+                    Access Course
+                  </Button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Cheat Sheets Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-2xl font-bold mb-2">Security Cheat Sheets</h2>
+              <p className="text-gray-400">Downloadable resources for quick reference</p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Download className="h-5 w-5 text-green-500" />
+              <span className="text-sm text-gray-400">{cheatSheets.length} resources</span>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {cheatSheets.map((cheatSheet, index) => (
+              <motion.div
+                key={cheatSheet.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.15 + index * 0.05 }}
+                whileHover={{ y: -5 }}
+                className="rounded-2xl glass-card hover-glow"
+              >
+                <div className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="p-3 rounded-xl bg-gradient-to-br from-gray-800 to-gray-900">
+                      <cheatSheet.icon className="h-6 w-6 text-blue-400" />
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xs text-gray-500">{cheatSheet.format}</div>
+                      <div className="text-sm text-gray-400">{cheatSheet.fileSize}</div>
+                    </div>
+                  </div>
+
+                  <h3 className="font-semibold text-lg mb-3">{cheatSheet.title}</h3>
+                  <p className="text-gray-400 text-sm mb-6">{cheatSheet.description}</p>
+
+                  <div className="flex space-x-3">
+                    <Button
+                      onClick={() => handleDownload(cheatSheet)}
+                      className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Download
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="border-gray-700 hover:bg-gray-800"
+                      onClick={() => alert(`Previewing: ${cheatSheet.title}`)}
+                    >
+                      Preview
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Stats Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="mt-16 p-8 rounded-3xl glass-card"
+        >
+          <div className="grid md:grid-cols-4 gap-6">
+            <div className="text-center">
+              <div className="text-3xl font-bold gradient-text mb-2">24/7</div>
+              <div className="text-sm text-gray-400">Access Available</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold gradient-text mb-2">100%</div>
+              <div className="text-sm text-gray-400">Practical Labs</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold gradient-text mb-2">50+</div>
+              <div className="text-sm text-gray-400">Hours of Content</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold gradient-text mb-2">Lifetime</div>
+              <div className="text-sm text-gray-400">Access & Updates</div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Admin Panel (only visible to admins) */}
+        {user?.role === 'admin' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+            className="mt-16 p-8 rounded-3xl glass-card border-2 border-red-500/20"
+          >
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h3 className="text-xl font-bold mb-2">Admin Control Panel</h3>
+                <p className="text-gray-400">Manage courses, users, and content</p>
+              </div>
+              <span className="px-3 py-1 text-sm rounded-full bg-red-500/20 text-red-400">
+                Admin Access
+              </span>
+            </div>
+            
+            <div className="grid md:grid-cols-3 gap-4">
+              <Button
+                variant="outline"
+                className="border-gray-700 hover:bg-gray-800"
+                onClick={() => {
+                  if (user?.role === 'admin') {
+                    router.push('/admin/courses/new')
+                  } else {
+                    alert('Admin access required to upload courses. Please contact the administrator.')
+                  }
+                }}
+              >
+                Upload New Course
+              </Button>
+              <Button
+                variant="outline"
+                className="border-gray-700 hover:bg-gray-800"
+                onClick={() => {
+                  if (user?.role === 'admin') {
+                    router.push('/admin/users')
+                  } else {
+                    alert('Admin access required to manage users. Please contact the administrator.')
+                  }
+                }}
+              >
+                Manage Users
+              </Button>
+              <Button
+                variant="outline"
+                className="border-gray-700 hover:bg-gray-800"
+                onClick={() => {
+                  if (user?.role === 'admin') {
+                    router.push('/admin/analytics')
+                  } else {
+                    alert('Admin access required to view analytics. Please contact the administrator.')
+                  }
+                }}
+              >
+                View Analytics
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </div>
+  )
+}
